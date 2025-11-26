@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Kasir UMKM Sederhana</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+            --secondary-color: #858796;
+            --light-color: #f8f9fc;
+            --dark-color: #5a5c69;
+            --orange-color: #ff6b35;
+        }
+        
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f8f9fc;
+            font-size: 14px;
+        }
+        
+        .topbar {
+            background-color: white;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        
+        .topbar .navbar-brand {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .topbar .nav-link {
+            color: var(--dark-color);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0.35rem;
+            margin: 0 0.25rem;
+            transition: all 0.3s;
+        }
+        
+        .topbar .nav-link:hover {
+            background-color: var(--light-color);
+        }
+        
+        .topbar .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .topbar .nav-link.orange-active {
+            background-color: var(--orange-color);
+            color: white;
+        }
+        
+        .content-wrapper {
+            padding: 2rem;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+            color: var(--dark-color);
+            padding: 1rem 1.25rem;
+        }
+        
+        .stat-card {
+            border-left: 0.25rem solid;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.primary {
+            border-left-color: var(--primary-color);
+        }
+        
+        .stat-card.success {
+            border-left-color: var(--success-color);
+        }
+        
+        .stat-card.info {
+            border-left-color: var(--info-color);
+        }
+        
+        .stat-card.warning {
+            border-left-color: var(--warning-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        
+        .btn-info {
+            background-color: var(--info-color);
+            border-color: var(--info-color);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            border-color: var(--warning-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+        
+        .btn-orange {
+            background-color: var(--orange-color);
+            border-color: var(--orange-color);
+        }
+        
+        .table {
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+        
+        .table thead th {
+            border-bottom: 2px solid #e3e6f0;
+            font-weight: 600;
+            background-color: #f8f9fc;
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        .product-card {
+            transition: transform 0.3s;
+            cursor: pointer;
+            height: 100%;
+            border: 1px solid #e3e6f0;
+            border-radius: 0.35rem;
+            overflow: hidden;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .product-img {
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .cart-item {
+            border-bottom: 1px solid #e3e6f0;
+            padding: 0.75rem 0;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 0.35rem;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            z-index: 1050;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .notification.success {
+            background-color: var(--success-color);
+        }
+        
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+        
+        .notification.info {
+            background-color: var(--info-color);
+        }
+        
+        .notification.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .recent-transaction-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e3e6f0;
+        }
+        
+        .recent-transaction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .recent-transaction-time {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+        
+        .recent-transaction-id {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .recent-transaction-amount {
+            font-weight: 600;
+            color: var(--success-color);
+        }
+        
+        .pagination .page-link {
+            color: var(--primary-color);
+            border-color: #e3e6f0;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-buttons .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+        
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .modal-header .btn-close {
+            filter: invert(1);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+        
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: 1rem;
+            }
+            
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="topbar navbar navbar-expand">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-cash-stack"></i> Aplikasi Kasir
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="kasir">
+                            <i class="bi bi-cart-plus"></i> Kasir
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="riwayat">
+                            <i class="bi bi-clock-history"></i> Riwayat
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="produk">
+                            <i class="bi bi-box"></i> Produk
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="pelanggan">
+                            <i class="bi bi-people"></i> Pelanggan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="laporan">
+                            <i class="bi bi-file-earmark-bar-graph"></i> Laporan
+                        </a>
+                    </li>
+                </ul>
+                <div class="dropdown ms-3">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> Admin
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right"></i> Keluar</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page-section active">
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card primary">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Pendapatan Hari Ini</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="todaySales">Rp 369.000</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-cash-stack fa-2x text-gray-300" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card success">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Jumlah Transaksi</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="todayTransactions">15</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-cart-check fa-2x text-gray-300" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card info">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Total Produk</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalProducts">24</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-box fa-2x text-gray-300" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card stat-card warning">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Stok Menipis</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="lowStock">3</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="bi bi-exclamation-triangle fa-2x text-gray-300" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts and Recent Transactions -->
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Penjualan 7 Hari Terakhir</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Transaksi Terbaru Hari Ini</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentTransactions">
+                                <!-- Recent transactions will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kasir Page -->
+        <div id="kasirPage" class="page-section">
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Pilih Produk</h6>
+                            <div class="input-group" style="width: 300px;">
+                                <input type="text" class="form-control" placeholder="Cari produk..." id="searchProduct">
+                                <button class="btn btn-primary" type="button">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="productList">
+                                <!-- Products will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Keranjang Belanja</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="cartItems">
+                                <p class="text-center text-muted">Keranjang kosong</p>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <h6>Subtotal:</h6>
+                                <h6 id="subtotal">Rp 0</h6>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <h6>Pajak (10%):</h6>
+                                <h6 id="tax">Rp 0</h6>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <h5>Total:</h5>
+                                <h5 id="total">Rp 0</h5>
+                            </div>
+                            <div class="mb-3">
+                                <label for="customerSelect" class="form-label">Pelanggan</label>
+                                <select class="form-select" id="customerSelect">
+                                    <option value="">Pelanggan Umum</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="paymentMethod" class="form-label">Metode Pembayaran</label>
+                                <select class="form-select" id="paymentMethod">
+                                    <option value="cash">Tunai</option>
+                                    <option value="transfer">Transfer</option>
+                                    <option value="ewallet">E-Wallet</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-success w-100" id="checkoutBtn">
+                                <i class="bi bi-check-circle"></i> Proses Pembayaran
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Riwayat Page -->
+        <div id="riwayatPage" class="page-section">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Riwayat Transaksi Penjualan</h6>
+                    <div>
+                        <input type="date" class="form-control d-inline-block" id="filterDate" style="width: auto;">
+                        <button class="btn btn-primary ms-2" id="filterBtn">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="transactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>No. Nota</th>
+                                    <th>Tanggal</th>
+                                    <th>Pelanggan</th>
+                                    <th>Total</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Transaction data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav aria-label="Page navigation" class="mt-3">
+                        <ul class="pagination justify-content-center" id="pagination">
+                            <!-- Pagination will be loaded here -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- Produk Page -->
+        <div id="produkPage" class="page-section">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Daftar Produk</h6>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">
+                        <i class="bi bi-plus-circle"></i> Tambah Produk
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama Produk</th>
+                                    <th>Kategori</th>
+                                    <th>Harga</th>
+                                    <th>Stok</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Product data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pelanggan Page -->
+        <div id="pelangganPage" class="page-section">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Daftar Pelanggan</h6>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#customerModal">
+                        <i class="bi bi-plus-circle"></i> Tambah Pelanggan
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="customersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama</th>
+                                    <th>Alamat</th>
+                                    <th>Telepon</th>
+                                    <th>Email</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Customer data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Laporan Page -->
+        <div id="laporanPage" class="page-section">
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Filter Laporan</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="startDate" class="form-label">Tanggal Mulai</label>
+                                <input type="date" class="form-control" id="startDate">
+                            </div>
+                            <div class="mb-3">
+                                <label for="endDate" class="form-label">Tanggal Selesai</label>
+                                <input type="date" class="form-control" id="endDate">
+                            </div>
+                            <div class="mb-3">
+                                <label for="reportType" class="form-label">Jenis Laporan</label>
+                                <select class="form-select" id="reportType">
+                                    <option value="penjualan">Laporan Penjualan</option>
+                                    <option value="produk">Laporan Produk</option>
+                                    <option value="pelanggan">Laporan Pelanggan</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary w-100" id="generateReportBtn">
+                                <i class="bi bi-file-earmark-text"></i> Generate Laporan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Ringkasan Laporan</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="reportSummary">
+                                <p class="text-center text-muted">Pilih filter dan generate laporan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Detail Laporan</h6>
+                            <button class="btn btn-success" id="exportReportBtn" style="display: none;">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="reportDetails">
+                                <p class="text-center text-muted">Tidak ada data laporan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalLabel">Tambah Produk</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <div class="mb-3">
+                            <label for="productName" class="form-label">Nama Produk</label>
+                            <input type="text" class="form-control" id="productName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productCategory" class="form-label">Kategori</label>
+                            <input type="text" class="form-control" id="productCategory" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productPrice" class="form-label">Harga</label>
+                            <input type="number" class="form-control" id="productPrice" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productStock" class="form-label">Stok</label>
+                            <input type="number" class="form-control" id="productStock" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productDescription" class="form-label">Deskripsi</label>
+                            <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="saveProductBtn">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div class="modal fade" id="customerModal" tabindex="-1" aria-labelledby="customerModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customerModalLabel">Tambah Pelanggan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="customerForm">
+                        <div class="mb-3">
+                            <label for="customerName" class="form-label">Nama Pelanggan</label>
+                            <input type="text" class="form-control" id="customerName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="customerAddress" class="form-label">Alamat</label>
+                            <textarea class="form-control" id="customerAddress" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="customerPhone" class="form-label">Telepon</label>
+                            <input type="text" class="form-control" id="customerPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="customerEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="customerEmail">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="saveCustomerBtn">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Detail Modal -->
+    <div class="modal fade" id="transactionDetailModal" tabindex="-1" aria-labelledby="transactionDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="transactionDetailModalLabel">Detail Transaksi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="transactionDetailContent">
+                        <!-- Transaction details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-primary" id="printTransactionBtn">
+                        <i class="bi bi-printer"></i> Cetak
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Global variables
+        let products = [];
+        let customers = [];
+        let transactions = [];
+        let cart = [];
+        let salesChart = null;
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        // DOM elements
+        const notification = document.getElementById('notification');
+        const loading = document.getElementById('loading');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load initial data
+            loadProducts();
+            loadCustomers();
+            loadTransactions();
+            
+            // Initialize dashboard
+            updateDashboard();
+            
+            // Setup event listeners
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update active state
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active', 'orange-active'));
+                    this.classList.add(page === 'riwayat' ? 'orange-active' : 'active');
+                });
+            });
+
+            // Product search
+            document.getElementById('searchProduct').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                filterProducts(searchTerm);
+            });
+
+            // Checkout button
+            document.getElementById('checkoutBtn').addEventListener('click', processCheckout);
+
+            // Save product button
+            document.getElementById('saveProductBtn').addEventListener('click', saveProduct);
+
+            // Save customer button
+            document.getElementById('saveCustomerBtn').addEventListener('click', saveCustomer);
+
+            // Filter transactions
+            document.getElementById('filterBtn').addEventListener('click', filterTransactions);
+
+            // Generate report
+            document.getElementById('generateReportBtn').addEventListener('click', generateReport);
+
+            // Export report
+            document.getElementById('exportReportBtn').addEventListener('click', exportReport);
+
+            // Print transaction
+            document.getElementById('printTransactionBtn').addEventListener('click', printTransaction);
+        }
+
+        // Show page
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            const pageElement = document.getElementById(pageName + 'Page');
+            if (pageElement) {
+                pageElement.classList.add('active');
+                
+                // Load page-specific data
+                switch(pageName) {
+                    case 'kasir':
+                        loadProductsForTransaction();
+                        loadCustomersForTransaction();
+                        break;
+                    case 'produk':
+                        displayProductsTable();
+                        break;
+                    case 'pelanggan':
+                        displayCustomersTable();
+                        break;
+                    case 'riwayat':
+                        displayTransactionsTable();
+                        break;
+                }
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show/hide loading
+        function toggleLoading(show) {
+            loading.style.display = show ? 'flex' : 'none';
+        }
+
+        // Load products
+        function loadProducts() {
+            toggleLoading(true);
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Mock data
+                products = [
+                    { id: 1, name: 'Kopi Arabica', category: 'Minuman', price: 15000, stock: 50, description: 'Kopi arabica premium' },
+                    { id: 2, name: 'Teh Hijau', category: 'Minuman', price: 8000, stock: 30, description: 'Teh hijau alami' },
+                    { id: 3, name: 'Nasi Goreng', category: 'Makanan', price: 18000, stock: 20, description: 'Nasi goreng spesial' },
+                    { id: 4, name: 'Mie Ayam', category: 'Makanan', price: 15000, stock: 15, description: 'Mie ayam dengan kuah khas' },
+                    { id: 5, name: 'Jus Jeruk', category: 'Minuman', price: 10000, stock: 25, description: 'Jus jeruk segar' },
+                    { id: 6, name: 'Ayam Bakar', category: 'Makanan', price: 25000, stock: 10, description: 'Ayam bakar dengan sambal' },
+                    { id: 7, name: 'Es Teh Manis', category: 'Minuman', price: 5000, stock: 40, description: 'Teh manis dingin' },
+                    { id: 8, name: 'Sate Ayam', category: 'Makanan', price: 20000, stock: 12, description: 'Sate ayam dengan bumbu kacang' },
+                    { id: 9, name: 'Gado-Gado', category: 'Makanan', price: 12000, stock: 8, description: 'Gado-gado dengan bumbu kacang' },
+                    { id: 10, name: 'Es Cendol', category: 'Minuman', price: 7000, stock: 35, description: 'Es cendol segar' }
+                ];
+                
+                toggleLoading(false);
+            }, 500);
+        }
+
+        // Load customers
+        function loadCustomers() {
+            toggleLoading(true);
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Mock data
+                customers = [
+                    { id: 1, name: 'Budi Santoso', address: 'Jl. Merdeka No. 10, Jakarta', phone: '08123456789', email: 'budi@example.com' },
+                    { id: 2, name: 'Siti Nurhaliza', address: 'Jl. Sudirman No. 15, Bandung', phone: '08234567890', email: 'siti@example.com' },
+                    { id: 3, name: 'Ahmad Fauzi', address: 'Jl. Gatot Subroto No. 20, Surabaya', phone: '08345678901', email: 'ahmad@example.com' },
+                    { id: 4, name: 'Dewi Lestari', address: 'Jl. Thamrin No. 25, Jakarta', phone: '08456789012', email: 'dewi@example.com' },
+                    { id: 5, name: 'Rudi Hermawan', address: 'Jl. Diponegoro No. 30, Yogyakarta', phone: '08567890123', email: 'rudi@example.com' }
+                ];
+                
+                toggleLoading(false);
+            }, 500);
+        }
+
+        // Load transactions
+        function loadTransactions() {
+            toggleLoading(true);
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Mock data
+                transactions = [
+                    { 
+                        id: 17, 
+                        date: '2023-11-24 09:15:00', 
+                        customerId: 1, 
+                        customerName: 'Pelanggan Katika', 
+                        total: 100000, 
+                        paymentMethod: 'cash', 
+                        status: 'completed',
+                        items: [
+                            { productId: 1, productName: 'Kopi Arabica', quantity: 2, price: 15000 },
+                            { productId: 3, productName: 'Nasi Goreng', quantity: 2, price: 18000 },
+                            { productId: 7, productName: 'Es Teh Manis', quantity: 2, price: 5000 }
+                        ]
+                    },
+                    { 
+                        id: 16, 
+                        date: '2023-11-24 08:45:00', 
+                        customerId: null, 
+                        customerName: 'Pelanggan Umum', 
+                        total: 22000, 
+                        paymentMethod: 'cash', 
+                        status: 'completed',
+                        items: [
+                            { productId: 2, productName: 'Teh Hijau', quantity: 1, price: 8000 },
+                            { productId: 4, productName: 'Mie Ayam', quantity: 1, price: 15000 }
+                        ]
+                    },
+                    { 
+                        id: 15, 
+                        date: '2023-11-24 08:30:00', 
+                        customerId: null, 
+                        customerName: 'Pelanggan Umum', 
+                        total: 12000, 
+                        paymentMethod: 'cash', 
+                        status: 'completed',
+                        items: [
+                            { productId: 5, productName: 'Jus Jeruk', quantity: 1, price: 10000 },
+                            { productId: 7, productName: 'Es Teh Manis', quantity: 1, price: 5000 }
+                        ]
+                    },
+                    { 
+                        id: 14, 
+                        date: '2023-11-24 08:15:00', 
+                        customerId: null, 
+                        customerName: 'Pelanggan Umum', 
+                        total: 18000, 
+                        paymentMethod: 'cash', 
+                        status: 'completed',
+                        items: [
+                            { productId: 3, productName: 'Nasi Goreng', quantity: 1, price: 18000 }
+                        ]
+                    },
+                    { 
+                        id: 13, 
+                        date: '2023-11-24 08:00:00', 
+                        customerId: null, 
+                        customerName: 'Pelanggan Umum', 
+                        total: 15000, 
+                        paymentMethod: 'cash', 
+                        status: 'completed',
+                        items: [
+                            { productId: 4, productName: 'Mie Ayam', quantity: 1, price: 15000 }
+                        ]
+                    }
+                ];
+                
+                toggleLoading(false);
+            }, 500);
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            // Calculate today's sales
+            const today = new Date().toISOString().split('T')[0];
+            const todayTransactions = transactions.filter(t => t.date.startsWith(today));
+            const todaySales = todayTransactions.reduce((sum, t) => sum + t.total, 0);
+            
+            // Update dashboard stats
+            document.getElementById('todaySales').textContent = formatCurrency(todaySales);
+            document.getElementById('todayTransactions').textContent = todayTransactions.length;
+            document.getElementById('totalProducts').textContent = products.length;
+            
+            // Calculate low stock products
+            const lowStockProducts = products.filter(p => p.stock < 15);
+            document.getElementById('lowStock').textContent = lowStockProducts.length;
+            
+            // Update sales chart
+            updateSalesChart();
+            
+            // Update recent transactions
+            updateRecentTransactions();
+        }
+
+        // Update sales chart
+        function updateSalesChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // Generate last 7 days
+            const labels = [];
+            const data = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('id-ID', { weekday: 'short' });
+                
+                labels.push(dayName);
+                
+                // Calculate sales for this day
+                const dayTransactions = transactions.filter(t => t.date.startsWith(dateStr));
+                const daySales = dayTransactions.reduce((sum, t) => sum + t.total, 0);
+                data.push(daySales);
+            }
+            
+            // Create or update chart
+            if (salesChart) {
+                salesChart.data.labels = labels;
+                salesChart.data.datasets[0].data = data;
+                salesChart.update();
+            } else {
+                salesChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Penjualan',
+                            data: data,
+                            backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                            borderColor: 'rgba(78, 115, 223, 1)',
+                            pointBackgroundColor: 'rgba(78, 115, 223, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(78, 115, 223, 1)',
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'Rp ' + value.toLocaleString('id-ID');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Update recent transactions
+        function updateRecentTransactions() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayTransactions = transactions
+                .filter(t => t.date.startsWith(today))
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            const recentTransactionsContainer = document.getElementById('recentTransactions');
+            recentTransactionsContainer.innerHTML = '';
+            
+            if (todayTransactions.length === 0) {
+                recentTransactionsContainer.innerHTML = '<p class="text-center text-muted">Belum ada transaksi hari ini</p>';
+                return;
+            }
+            
+            todayTransactions.forEach(transaction => {
+                const time = new Date(transaction.date).toLocaleTimeString('id-ID', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                const transactionItem = document.createElement('div');
+                transactionItem.className = 'recent-transaction-item';
+                
+                transactionItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="recent-transaction-time">${time}</div>
+                            <div class="recent-transaction-id">No. ${transaction.id}</div>
+                            <div class="text-muted">${transaction.customerName}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="recent-transaction-amount">${formatCurrency(transaction.total)}</div>
+                        </div>
+                    </div>
+                `;
+                
+                recentTransactionsContainer.appendChild(transactionItem);
+            });
+        }
+
+        // Load products for transaction page
+        function loadProductsForTransaction() {
+            const productList = document.getElementById('productList');
+            productList.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'col-md-6 col-lg-4 mb-3';
+                
+                const stockStatus = product.stock < 10 ? 'text-danger' : product.stock < 20 ? 'text-warning' : 'text-success';
+                
+                productCard.innerHTML = `
+                    <div class="card product-card h-100" data-product-id="${product.id}">
+                        <img src="https://picsum.photos/seed/${product.id}/400/200.jpg" class="card-img-top product-img" alt="${product.name}">
+                        <div class="card-body">
+                            <h6 class="card-title">${product.name}</h6>
+                            <p class="card-text text-muted small">${product.category}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h6 text-primary mb-0">${formatCurrency(product.price)}</span>
+                                <span class="${stockStatus} small">Stok: ${product.stock}</span>
+                            </div>
+                            <button class="btn btn-sm btn-primary w-100 mt-2 add-to-cart-btn" data-product-id="${product.id}">
+                                <i class="bi bi-cart-plus"></i> Tambah
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                productList.appendChild(productCard);
+            });
+            
+            // Add event listeners to add to cart buttons
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    addToCart(productId);
+                });
+            });
+        }
+
+        // Load customers for transaction page
+        function loadCustomersForTransaction() {
+            const customerSelect = document.getElementById('customerSelect');
+            customerSelect.innerHTML = '<option value="">Pelanggan Umum</option>';
+            
+            customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = customer.name;
+                customerSelect.appendChild(option);
+            });
+        }
+
+        // Filter products
+        function filterProducts(searchTerm) {
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const productName = card.querySelector('.card-title').textContent.toLowerCase();
+                const productCategory = card.querySelector('.text-muted').textContent.toLowerCase();
+                
+                if (productName.includes(searchTerm) || productCategory.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            
+            if (!product) return;
+            
+            if (product.stock <= 0) {
+                showNotification('Stok produk habis!', 'error');
+                return;
+            }
+            
+            // Check if product already in cart
+            const existingItem = cart.find(item => item.productId === productId);
+            
+            if (existingItem) {
+                if (existingItem.quantity >= product.stock) {
+                    showNotification('Stok tidak mencukupi!', 'error');
+                    return;
+                }
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    productId: product.id,
+                    productName: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            showNotification(`${product.name} ditambahkan ke keranjang`, 'success');
+        }
+
+        // Update cart display
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-center text-muted">Keranjang kosong</p>';
+                document.getElementById('subtotal').textContent = 'Rp 0';
+                document.getElementById('tax').textContent = 'Rp 0';
+                document.getElementById('total').textContent = 'Rp 0';
+                return;
+            }
+            
+            cartItems.innerHTML = '';
+            let subtotal = 0;
+            
+            cart.forEach((item, index) => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                cartItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${item.productName}</h6>
+                            <small class="text-muted">${formatCurrency(item.price)} x ${item.quantity}</small>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <button class="btn btn-sm btn-outline-secondary me-2 decrease-quantity" data-index="${index}">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <span>${item.quantity}</span>
+                            <button class="btn btn-sm btn-outline-secondary ms-2 increase-quantity" data-index="${index}">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger ms-3 remove-item" data-index="${index}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                cartItems.appendChild(cartItem);
+            });
+            
+            // Calculate tax and total
+            const tax = Math.round(subtotal * 0.1);
+            const total = subtotal + tax;
+            
+            document.getElementById('subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('tax').textContent = formatCurrency(tax);
+            document.getElementById('total').textContent = formatCurrency(total);
+            
+            // Add event listeners to cart buttons
+            document.querySelectorAll('.decrease-quantity').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    decreaseQuantity(index);
+                });
+            });
+            
+            document.querySelectorAll('.increase-quantity').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    increaseQuantity(index);
+                });
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeFromCart(index);
+                });
+            });
+        }
+
+        // Decrease quantity
+        function decreaseQuantity(index) {
+            if (cart[index].quantity > 1) {
+                cart[index].quantity--;
+            } else {
+                removeFromCart(index);
+                return;
+            }
+            
+            updateCart();
+        }
+
+        // Increase quantity
+        function increaseQuantity(index) {
+            const productId = cart[index].productId;
+            const product = products.find(p => p.id === productId);
+            
+            if (!product) return;
+            
+            if (cart[index].quantity >= product.stock) {
+                showNotification('Stok tidak mencukupi!', 'error');
+                return;
+            }
+            
+            cart[index].quantity++;
+            updateCart();
+        }
+
+        // Remove from cart
+        function removeFromCart(index) {
+            const productName = cart[index].productName;
+            cart.splice(index, 1);
+            updateCart();
+            showNotification(`${productName} dihapus dari keranjang`, 'info');
+        }
+
+        // Process checkout
+        function processCheckout() {
+            if (cart.length === 0) {
+                showNotification('Keranjang masih kosong!', 'error');
+                return;
+            }
+            
+            const customerId = document.getElementById('customerSelect').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            // Calculate totals
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+            });
+            
+            const tax = Math.round(subtotal * 0.1);
+            const total = subtotal + tax;
+            
+            // Create transaction
+            const transaction = {
+                id: transactions.length + 1,
+                date: new Date().toISOString().replace('T', ' ').slice(0, 19),
+                customerId: customerId ? parseInt(customerId) : null,
+                customerName: customerId ? 
+                    customers.find(c => c.id === parseInt(customerId)).name : 
+                    'Pelanggan Umum',
+                total: total,
+                paymentMethod: paymentMethod,
+                status: 'completed',
+                items: cart.map(item => ({
+                    productId: item.productId,
+                    productName: item.productName,
+                    quantity: item.quantity,
+                    price: item.price
+                }))
+            };
+            
+            // Add to transactions
+            transactions.push(transaction);
+            
+            // Update product stock
+            cart.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (product) {
+                    product.stock -= item.quantity;
+                }
+            });
+            
+            // Clear cart
+            cart = [];
+            updateCart();
+            
+            // Show success notification
+            showNotification('Transaksi berhasil diproses!', 'success');
+            
+            // Update dashboard
+            updateDashboard();
+            
+            // Show transaction detail modal
+            showTransactionDetail(transaction);
+        }
+
+        // Show transaction detail
+        function showTransactionDetail(transaction) {
+            const modal = new bootstrap.Modal(document.getElementById('transactionDetailModal'));
+            const content = document.getElementById('transactionDetailContent');
+            
+            let itemsHtml = '';
+            transaction.items.forEach(item => {
+                itemsHtml += `
+                    <tr>
+                        <td>${item.productName}</td>
+                        <td>${formatCurrency(item.price)}</td>
+                        <td>${item.quantity}</td>
+                        <td>${formatCurrency(item.price * item.quantity)}</td>
+                    </tr>
+                `;
+            });
+            
+            content.innerHTML = `
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>No. Nota:</strong> #${transaction.id}</p>
+                        <p><strong>Tanggal:</strong> ${formatDateTime(transaction.date)}</p>
+                        <p><strong>Pelanggan:</strong> ${transaction.customerName}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Metode Pembayaran:</strong> ${getPaymentMethodName(transaction.paymentMethod)}</p>
+                        <p><strong>Status:</strong> <span class="badge bg-success">Selesai</span></p>
+                    </div>
+                </div>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Produk</th>
+                            <th>Harga</th>
+                            <th>Jumlah</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHtml}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                            <td>${formatCurrency(transaction.total - Math.round(transaction.total * 0.1))}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Pajak (10%):</strong></td>
+                            <td>${formatCurrency(Math.round(transaction.total * 0.1))}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                            <td><strong>${formatCurrency(transaction.total)}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+            
+            modal.show();
+        }
+
+        // Display products table
+        function displayProductsTable() {
+            const tableBody = document.querySelector('#productsTable tbody');
+            tableBody.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                
+                const stockStatus = product.stock < 10 ? 
+                    '<span class="badge bg-danger">Stok Menipis</span>' : 
+                    product.stock < 20 ? 
+                    '<span class="badge bg-warning">Stok Sedikit</span>' : 
+                    '<span class="badge bg-success">Tersedia</span>';
+                
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${formatCurrency(product.price)}</td>
+                    <td>${product.stock}</td>
+                    <td>${stockStatus}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-primary edit-product-btn" data-product-id="${product.id}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-product-btn" data-product-id="${product.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-product-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    editProduct(productId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-product-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    deleteProduct(productId);
+                });
+            });
+        }
+
+        // Display customers table
+        function displayCustomersTable() {
+            const tableBody = document.querySelector('#customersTable tbody');
+            tableBody.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.address}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.email}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-primary edit-customer-btn" data-customer-id="${customer.id}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-customer-btn" data-customer-id="${customer.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-customer-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const customerId = parseInt(this.getAttribute('data-customer-id'));
+                    editCustomer(customerId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-customer-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const customerId = parseInt(this.getAttribute('data-customer-id'));
+                    deleteCustomer(customerId);
+                });
+            });
+        }
+
+        // Display transactions table with pagination
+        function displayTransactionsTable() {
+            const tableBody = document.querySelector('#transactionsTable tbody');
+            const pagination = document.getElementById('pagination');
+            
+            // Calculate pagination
+            const totalPages = Math.ceil(transactions.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedTransactions = transactions.slice(startIndex, endIndex);
+            
+            // Clear table
+            tableBody.innerHTML = '';
+            
+            // Add rows
+            paginatedTransactions.forEach(transaction => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${transaction.id}</td>
+                    <td>${formatDateTime(transaction.date)}</td>
+                    <td>${transaction.customerName}</td>
+                    <td>${formatCurrency(transaction.total)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-info view-transaction-btn" data-transaction-id="${transaction.id}">
+                                <i class="bi bi-eye"></i> Detail
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-transaction-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const transactionId = parseInt(this.getAttribute('data-transaction-id'));
+                    const transaction = transactions.find(t => t.id === transactionId);
+                    showTransactionDetail(transaction);
+                });
+            });
+            
+            // Update pagination
+            pagination.innerHTML = '';
+            
+            // Previous button
+            const prevLi = document.createElement('li');
+            prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevLi.innerHTML = `<a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a>`;
+            pagination.appendChild(prevLi);
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#" data-page="${i}">${i}</a>`;
+                pagination.appendChild(li);
+            }
+            
+            // Next button
+            const nextLi = document.createElement('li');
+            nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextLi.innerHTML = `<a class="page-link" href="#" data-page="${currentPage + 1}">Next</a>`;
+            pagination.appendChild(nextLi);
+            
+            // Add event listeners to pagination links
+            document.querySelectorAll('.page-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = parseInt(this.getAttribute('data-page'));
+                    if (page > 0 && page <= totalPages) {
+                        currentPage = page;
+                        displayTransactionsTable();
+                    }
+                });
+            });
+        }
+
+        // Filter transactions
+        function filterTransactions() {
+            const filterDate = document.getElementById('filterDate').value;
+            
+            if (!filterDate) {
+                displayTransactionsTable();
+                return;
+            }
+            
+            const tableBody = document.querySelector('#transactionsTable tbody');
+            tableBody.innerHTML = '';
+            
+            const filteredTransactions = transactions.filter(t => t.date.startsWith(filterDate));
+            
+            if (filteredTransactions.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center">Tidak ada transaksi pada tanggal ini</td></tr>';
+                return;
+            }
+            
+            filteredTransactions.forEach(transaction => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${transaction.id}</td>
+                    <td>${formatDateTime(transaction.date)}</td>
+                    <td>${transaction.customerName}</td>
+                    <td>${formatCurrency(transaction.total)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-info view-transaction-btn" data-transaction-id="${transaction.id}">
+                                <i class="bi bi-eye"></i> Detail
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-transaction-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const transactionId = parseInt(this.getAttribute('data-transaction-id'));
+                    const transaction = transactions.find(t => t.id === transactionId);
+                    showTransactionDetail(transaction);
+                });
+            });
+        }
+
+        // Generate report
+        function generateReport() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const reportType = document.getElementById('reportType').value;
+            
+            if (!startDate || !endDate) {
+                showNotification('Pilih tanggal mulai dan selesai', 'error');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                showNotification('Tanggal mulai tidak boleh lebih besar dari tanggal selesai', 'error');
+                return;
+            }
+            
+            // Filter transactions by date range
+            const filteredTransactions = transactions.filter(t => {
+                const transactionDate = t.date.split(' ')[0];
+                return transactionDate >= startDate && transactionDate <= endDate;
+            });
+            
+            // Generate report based on type
+            let reportHtml = '';
+            let summaryHtml = '';
+            
+            switch(reportType) {
+                case 'penjualan':
+                    // Calculate summary
+                    const totalSales = filteredTransactions.reduce((sum, t) => sum + t.total, 0);
+                    const totalTransactions = filteredTransactions.length;
+                    
+                    summaryHtml = `
+                        <div class="row">
+                            <div class="col-6">
+                                <p><strong>Total Penjualan:</strong></p>
+                                <h4 class="text-primary">${formatCurrency(totalSales)}</h4>
+                            </div>
+                            <div class="col-6">
+                                <p><strong>Total Transaksi:</strong></p>
+                                <h4 class="text-info">${totalTransactions}</h4>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Generate table
+                    reportHtml = `
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>No. Nota</th>
+                                        <th>Tanggal</th>
+                                        <th>Pelanggan</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    filteredTransactions.forEach(transaction => {
+                        reportHtml += `
+                            <tr>
+                                <td>${transaction.id}</td>
+                                <td>${formatDateTime(transaction.date)}</td>
+                                <td>${transaction.customerName}</td>
+                                <td>${formatCurrency(transaction.total)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    reportHtml += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'produk':
+                    // Calculate product sales
+                    const productSales = {};
+                    
+                    filteredTransactions.forEach(transaction => {
+                        transaction.items.forEach(item => {
+                            if (!productSales[item.productId]) {
+                                productSales[item.productId] = {
+                                    id: item.productId,
+                                    name: item.productName,
+                                    quantity: 0,
+                                    total: 0
+                                };
+                            }
+                            
+                            productSales[item.productId].quantity += item.quantity;
+                            productSales[item.productId].total += item.price * item.quantity;
+                        });
+                    });
+                    
+                    // Sort by quantity
+                    const topProducts = Object.values(productSales).sort((a, b) => b.quantity - a.quantity);
+                    
+                    summaryHtml = `
+                        <div class="row">
+                            <div class="col-6">
+                                <p><strong>Produk Terjual:</strong></p>
+                                <h4 class="text-primary">${topProducts.reduce((sum, p) => sum + p.quantity, 0)}</h4>
+                            </div>
+                            <div class="col-6">
+                                <p><strong>Jenis Produk:</strong></p>
+                                <h4 class="text-info">${topProducts.length}</h4>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Generate table
+                    reportHtml = `
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Produk</th>
+                                        <th>Jumlah Terjual</th>
+                                        <th>Total Penjualan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    topProducts.forEach(product => {
+                        reportHtml += `
+                            <tr>
+                                <td>${product.name}</td>
+                                <td>${product.quantity}</td>
+                                <td>${formatCurrency(product.total)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    reportHtml += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'pelanggan':
+                    // Calculate customer sales
+                    const customerSales = {};
+                    
+                    filteredTransactions.forEach(transaction => {
+                        if (!customerSales[transaction.customerId]) {
+                            customerSales[transaction.customerId] = {
+                                id: transaction.customerId,
+                                name: transaction.customerName,
+                                transactions: 0,
+                                total: 0
+                            };
+                        }
+                        
+                        customerSales[transaction.customerId].transactions++;
+                        customerSales[transaction.customerId].total += transaction.total;
+                    });
+                    
+                    // Sort by total
+                    const topCustomers = Object.values(customerSales).sort((a, b) => b.total - a.total);
+                    
+                    summaryHtml = `
+                        <div class="row">
+                            <div class="col-6">
+                                <p><strong>Pelanggan Aktif:</strong></p>
+                                <h4 class="text-primary">${topCustomers.length}</h4>
+                            </div>
+                            <div class="col-6">
+                                <p><strong>Total Transaksi:</strong></p>
+                                <h4 class="text-info">${topCustomers.reduce((sum, c) => sum + c.transactions, 0)}</h4>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Generate table
+                    reportHtml = `
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Pelanggan</th>
+                                        <th>Jumlah Transaksi</th>
+                                        <th>Total Pembelanjaan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    topCustomers.forEach(customer => {
+                        reportHtml += `
+                            <tr>
+                                <td>${customer.name}</td>
+                                <td>${customer.transactions}</td>
+                                <td>${formatCurrency(customer.total)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    reportHtml += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            // Update report summary and details
+            document.getElementById('reportSummary').innerHTML = summaryHtml;
+            document.getElementById('reportDetails').innerHTML = reportHtml;
+            document.getElementById('exportReportBtn').style.display = 'block';
+            
+            showNotification('Laporan berhasil dibuat', 'success');
+        }
+
+        // Export report
+        function exportReport() {
+            showNotification('Fitur export akan segera tersedia', 'info');
+        }
+
+        // Print transaction
+        function printTransaction() {
+            showNotification('Fitur cetak akan segera tersedia', 'info');
+        }
+
+        // Save product
+        function saveProduct() {
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = parseInt(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const description = document.getElementById('productDescription').value;
+            
+            if (!name || !category || !price || !stock) {
+                showNotification('Semua field wajib diisi', 'error');
+                return;
+            }
+            
+            // Add new product
+            const newProduct = {
+                id: products.length + 1,
+                name: name,
+                category: category,
+                price: price,
+                stock: stock,
+                description: description
+            };
+            
+            products.push(newProduct);
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('productModal'));
+            modal.hide();
+            
+            // Reset form
+            document.getElementById('productForm').reset();
+            
+            // Update display
+            displayProductsTable();
+            
+            showNotification('Produk berhasil ditambahkan', 'success');
+        }
+
+        // Edit product
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            
+            if (!product) return;
+            
+            // Fill form with product data
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('productDescription').value = product.description || '';
+            
+            // Change modal title
+            document.getElementById('productModalLabel').textContent = 'Edit Produk';
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('productModal'));
+            modal.show();
+            
+            // Update save button functionality
+            const saveBtn = document.getElementById('saveProductBtn');
+            saveBtn.textContent = 'Update';
+            saveBtn.onclick = function() {
+                updateProduct(productId);
+            };
+        }
+
+        // Update product
+        function updateProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            
+            if (!product) return;
+            
+            // Update product data
+            product.name = document.getElementById('productName').value;
+            product.category = document.getElementById('productCategory').value;
+            product.price = parseInt(document.getElementById('productPrice').value);
+            product.stock = parseInt(document.getElementById('productStock').value);
+            product.description = document.getElementById('productDescription').value;
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('productModal'));
+            modal.hide();
+            
+            // Reset form
+            document.getElementById('productForm').reset();
+            
+            // Reset modal title
+            document.getElementById('productModalLabel').textContent = 'Tambah Produk';
+            
+            // Reset save button
+            const saveBtn = document.getElementById('saveProductBtn');
+            saveBtn.textContent = 'Simpan';
+            saveBtn.onclick = saveProduct;
+            
+            // Update display
+            displayProductsTable();
+            
+            showNotification('Produk berhasil diperbarui', 'success');
+        }
+
+        // Delete product
+        function deleteProduct(productId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) return;
+            
+            // Find product index
+            const index = products.findIndex(p => p.id === productId);
+            
+            if (index === -1) return;
+            
+            // Remove product
+            products.splice(index, 1);
+            
+            // Update display
+            displayProductsTable();
+            
+            showNotification('Produk berhasil dihapus', 'success');
+        }
+
+        // Save customer
+        function saveCustomer() {
+            const name = document.getElementById('customerName').value;
+            const address = document.getElementById('customerAddress').value;
+            const phone = document.getElementById('customerPhone').value;
+            const email = document.getElementById('customerEmail').value;
+            
+            if (!name || !address || !phone) {
+                showNotification('Semua field wajib diisi', 'error');
+                return;
+            }
+            
+            // Add new customer
+            const newCustomer = {
+                id: customers.length + 1,
+                name: name,
+                address: address,
+                phone: phone,
+                email: email
+            };
+            
+            customers.push(newCustomer);
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('customerModal'));
+            modal.hide();
+            
+            // Reset form
+            document.getElementById('customerForm').reset();
+            
+            // Update display
+            displayCustomersTable();
+            
+            showNotification('Pelanggan berhasil ditambahkan', 'success');
+        }
+
+        // Edit customer
+        function editCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            
+            if (!customer) return;
+            
+            // Fill form with customer data
+            document.getElementById('customerName').value = customer.name;
+            document.getElementById('customerAddress').value = customer.address;
+            document.getElementById('customerPhone').value = customer.phone;
+            document.getElementById('customerEmail').value = customer.email || '';
+            
+            // Change modal title
+            document.getElementById('customerModalLabel').textContent = 'Edit Pelanggan';
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('customerModal'));
+            modal.show();
+            
+            // Update save button functionality
+            const saveBtn = document.getElementById('saveCustomerBtn');
+            saveBtn.textContent = 'Update';
+            saveBtn.onclick = function() {
+                updateCustomer(customerId);
+            };
+        }
+
+        // Update customer
+        function updateCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            
+            if (!customer) return;
+            
+            // Update customer data
+            customer.name = document.getElementById('customerName').value;
+            customer.address = document.getElementById('customerAddress').value;
+            customer.phone = document.getElementById('customerPhone').value;
+            customer.email = document.getElementById('customerEmail').value;
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('customerModal'));
+            modal.hide();
+            
+            // Reset form
+            document.getElementById('customerForm').reset();
+            
+            // Reset modal title
+            document.getElementById('customerModalLabel').textContent = 'Tambah Pelanggan';
+            
+            // Reset save button
+            const saveBtn = document.getElementById('saveCustomerBtn');
+            saveBtn.textContent = 'Simpan';
+            saveBtn.onclick = saveCustomer;
+            
+            // Update display
+            displayCustomersTable();
+            
+            showNotification('Pelanggan berhasil diperbarui', 'success');
+        }
+
+        // Delete customer
+        function deleteCustomer(customerId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus pelanggan ini?')) return;
+            
+            // Find customer index
+            const index = customers.findIndex(c => c.id === customerId);
+            
+            if (index === -1) return;
+            
+            // Remove customer
+            customers.splice(index, 1);
+            
+            // Update display
+            displayCustomersTable();
+            
+            showNotification('Pelanggan berhasil dihapus', 'success');
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+
+        function formatDateTime(dateTimeString) {
+            const date = new Date(dateTimeString);
+            return date.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getPaymentMethodName(method) {
+            switch(method) {
+                case 'cash': return 'Tunai';
+                case 'transfer': return 'Transfer';
+                case 'ewallet': return 'E-Wallet';
+                default: return method;
+            }
+        }
+    </script>
+</body>
+</html>
